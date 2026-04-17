@@ -33,27 +33,34 @@ function stageIds(flow) {
 }
 
 // --- Data loading ---
-async function loadPane(lang, flowRef, loadingRef) {
-  loadingRef.value = true
+function paneRefs(side) {
+  if (side === 'left') return { lang: leftLang, flow: leftFlow, loading: leftLoading, saving: leftSaving }
+  return { lang: rightLang, flow: rightFlow, loading: rightLoading, saving: rightSaving }
+}
+
+async function loadPane(side) {
+  const p = paneRefs(side)
+  p.loading.value = true
   try {
-    flowRef.value = await api.getFlow(props.id, lang.value)
+    p.flow.value = await api.getFlow(props.id, p.lang.value)
   } catch (e) {
-    showToast('error', `Failed to load ${lang.value}: ${e.message}`)
+    showToast('error', `Failed to load ${p.lang.value}: ${e.message}`)
   } finally {
-    loadingRef.value = false
+    p.loading.value = false
   }
 }
 
-async function savePane(lang, flowRef, savingRef) {
-  savingRef.value = true
+async function savePane(side) {
+  const p = paneRefs(side)
+  p.saving.value = true
   try {
-    const payload = { name: flowRef.value.name, stages: flowRef.value.stages }
-    flowRef.value = await api.updateFlow(props.id, payload, lang.value)
-    showToast('success', `${lang.value.toUpperCase()} flow saved`)
+    const payload = { name: p.flow.value.name, stages: p.flow.value.stages }
+    p.flow.value = await api.updateFlow(props.id, payload, p.lang.value)
+    showToast('success', `${p.lang.value.toUpperCase()} flow saved`)
   } catch (e) {
-    showToast('error', `Save ${lang.value} failed: ${e.message}`)
+    showToast('error', `Save ${p.lang.value} failed: ${e.message}`)
   } finally {
-    savingRef.value = false
+    p.saving.value = false
   }
 }
 
@@ -80,10 +87,12 @@ function applyField(stage, field, value, btnIdx) {
   }
 }
 
-function handleFieldChange(currentFlow, otherFlow, idx, { field, value, btnIdx }) {
-  applyField(currentFlow.value.stages[idx], field, value, btnIdx)
-  if (!CONTENT_FIELDS.has(field) && otherFlow.value?.stages?.[idx]) {
-    applyField(otherFlow.value.stages[idx], field, value, btnIdx)
+function handleFieldChange(side, idx, { field, value, btnIdx }) {
+  const current = side === 'left' ? leftFlow : rightFlow
+  const other = side === 'left' ? rightFlow : leftFlow
+  applyField(current.value.stages[idx], field, value, btnIdx)
+  if (!CONTENT_FIELDS.has(field) && other.value?.stages?.[idx]) {
+    applyField(other.value.stages[idx], field, value, btnIdx)
   }
 }
 
@@ -175,12 +184,12 @@ function showToast(type, msg) {
 // --- Watchers ---
 watch(() => props.id, () => {
   expandedStages.value = new Set()
-  loadPane(leftLang, leftFlow, leftLoading)
-  loadPane(rightLang, rightFlow, rightLoading)
+  loadPane('left')
+  loadPane('right')
 }, { immediate: true })
 
-watch(leftLang, () => loadPane(leftLang, leftFlow, leftLoading))
-watch(rightLang, () => loadPane(rightLang, rightFlow, rightLoading))
+watch(leftLang, () => loadPane('left'))
+watch(rightLang, () => loadPane('right'))
 </script>
 
 <template>
@@ -196,7 +205,7 @@ watch(rightLang, () => loadPane(rightLang, rightFlow, rightLoading))
         <select v-model="leftLang" class="lang-select">
           <option v-for="l in LANGUAGES" :key="l.code" :value="l.code">{{ l.label }}</option>
         </select>
-        <button class="btn btn-primary btn-sm" :disabled="leftSaving" @click="savePane(leftLang, leftFlow, leftSaving)">
+        <button class="btn btn-primary btn-sm" :disabled="leftSaving" @click="savePane('left')">
           {{ leftSaving ? 'Saving...' : 'Save' }}
         </button>
       </div>
@@ -216,7 +225,7 @@ watch(rightLang, () => loadPane(rightLang, rightFlow, rightLoading))
           :collapsed="isCollapsed(stage.id)"
           :is-dragging="dragIdx === idx"
           @toggle-collapse="toggleCollapse(stage.id)"
-          @field-change="handleFieldChange(leftFlow, rightFlow, idx, $event)"
+          @field-change="handleFieldChange('left', idx, $event)"
           @add-button="addButton(idx)"
           @remove-button="removeButton(idx, $event)"
           @remove="removeStage(idx)"
@@ -236,7 +245,7 @@ watch(rightLang, () => loadPane(rightLang, rightFlow, rightLoading))
         <select v-model="rightLang" class="lang-select">
           <option v-for="l in LANGUAGES" :key="l.code" :value="l.code">{{ l.label }}</option>
         </select>
-        <button class="btn btn-primary btn-sm" :disabled="rightSaving" @click="savePane(rightLang, rightFlow, rightSaving)">
+        <button class="btn btn-primary btn-sm" :disabled="rightSaving" @click="savePane('right')">
           {{ rightSaving ? 'Saving...' : 'Save' }}
         </button>
       </div>
@@ -256,7 +265,7 @@ watch(rightLang, () => loadPane(rightLang, rightFlow, rightLoading))
           :collapsed="isCollapsed(stage.id)"
           :is-dragging="dragIdx === idx"
           @toggle-collapse="toggleCollapse(stage.id)"
-          @field-change="handleFieldChange(rightFlow, leftFlow, idx, $event)"
+          @field-change="handleFieldChange('right', idx, $event)"
           @add-button="addButton(idx)"
           @remove-button="removeButton(idx, $event)"
           @remove="removeStage(idx)"
