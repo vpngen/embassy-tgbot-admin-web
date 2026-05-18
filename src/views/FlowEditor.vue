@@ -122,6 +122,21 @@ function removeButton(idx, btnIdx) {
   }
 }
 
+async function reorderButtons(idx, { fromIdx, toIdx }) {
+  for (const f of [leftFlow.value, rightFlow.value]) {
+    const btns = f?.stages?.[idx]?.buttons
+    if (!btns) continue
+    const [moved] = btns.splice(fromIdx, 1)
+    btns.splice(toIdx, 0, moved)
+  }
+  const stageId = leftFlow.value?.stages?.[idx]?.id
+  try {
+    await api.reorderButtons(props.id, stageId, fromIdx, toIdx)
+  } catch (e) {
+    showToast('error', `Failed to reorder buttons: ${e.message}`)
+  }
+}
+
 function addStage() {
   const id = `stage_${Date.now()}`
   const base = { id, message: '', buttons: [], input: '', on_success: '', on_failure: '', action: '' }
@@ -236,6 +251,7 @@ watch(rightLang, () => loadPane('right'))
           @field-change="handleFieldChange('left', idx, $event)"
           @add-button="addButton(idx)"
           @remove-button="removeButton(idx, $event)"
+          @reorder-buttons="reorderButtons(idx, $event)"
           @remove="removeStage(idx)"
           @move-up="moveStage(idx, -1)"
           @move-down="moveStage(idx, 1)"
@@ -276,6 +292,7 @@ watch(rightLang, () => loadPane('right'))
           @field-change="handleFieldChange('right', idx, $event)"
           @add-button="addButton(idx)"
           @remove-button="removeButton(idx, $event)"
+          @reorder-buttons="reorderButtons(idx, $event)"
           @remove="removeStage(idx)"
           @move-up="moveStage(idx, -1)"
           @move-down="moveStage(idx, 1)"

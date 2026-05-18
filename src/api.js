@@ -83,6 +83,9 @@ export default {
   publishFlows() {
     return request('POST', '/flows/publish')
   },
+  reorderButtons(flowId, stageId, from, to) {
+    return request('PATCH', `/flows/${encodeURIComponent(flowId)}/stages/${encodeURIComponent(stageId)}/buttons/reorder`, { from, to })
+  },
 
   // Decisions
   getDecisions(lang) {

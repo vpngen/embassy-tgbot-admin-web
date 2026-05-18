@@ -1,4 +1,6 @@
 <script setup>
+import { ref } from 'vue'
+
 const props = defineProps({
   stage: Object,
   stageIds: Array,
@@ -11,6 +13,7 @@ const emit = defineEmits([
   'field-change',
   'add-button',
   'remove-button',
+  'reorder-buttons',
   'remove',
   'move-up',
   'move-down',
@@ -18,6 +21,26 @@ const emit = defineEmits([
   'dragenter',
   'dragend',
 ])
+
+const btnDragFrom = ref(null)
+const btnDragTo = ref(null)
+
+function onBtnDragStart(bIdx) {
+  btnDragFrom.value = bIdx
+  btnDragTo.value = bIdx
+}
+
+function onBtnDragEnter(bIdx) {
+  btnDragTo.value = bIdx
+}
+
+function onBtnDragEnd() {
+  if (btnDragFrom.value !== null && btnDragTo.value !== null && btnDragFrom.value !== btnDragTo.value) {
+    emit('reorder-buttons', { fromIdx: btnDragFrom.value, toIdx: btnDragTo.value })
+  }
+  btnDragFrom.value = null
+  btnDragTo.value = null
+}
 </script>
 
 <template>
@@ -111,7 +134,18 @@ const emit = defineEmits([
 
       <div class="buttons-list">
         <label>Buttons</label>
-        <div v-for="(btn, bIdx) in (stage.buttons || [])" :key="bIdx" class="button-row">
+        <div
+          v-for="(btn, bIdx) in (stage.buttons || [])"
+          :key="bIdx"
+          class="button-row"
+          :class="{ 'dragging': btnDragFrom === bIdx }"
+          draggable="true"
+          @dragstart.stop="onBtnDragStart(bIdx)"
+          @dragenter.prevent="onBtnDragEnter(bIdx)"
+          @dragover.prevent
+          @dragend.stop="onBtnDragEnd"
+        >
+          <span class="drag-handle" @mousedown.stop>⠿</span>
           <input
             :value="btn.label"
             @input="$emit('field-change', { field: 'btn.label', value: $event.target.value, btnIdx: bIdx })"
