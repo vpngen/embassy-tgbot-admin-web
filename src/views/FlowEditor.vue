@@ -90,6 +90,14 @@ function applyField(stage, field, value, btnIdx) {
 function handleFieldChange(side, idx, { field, value, btnIdx }) {
   const current = side === 'left' ? leftFlow : rightFlow
   const other = side === 'left' ? rightFlow : leftFlow
+  if (field === 'id') {
+    const oldId = current.value.stages[idx].id
+    if (expandedStages.value.has(oldId)) {
+      expandedStages.value.delete(oldId)
+      expandedStages.value.add(value)
+      expandedStages.value = new Set(expandedStages.value)
+    }
+  }
   applyField(current.value.stages[idx], field, value, btnIdx)
   if (!CONTENT_FIELDS.has(field) && other.value?.stages?.[idx]) {
     applyField(other.value.stages[idx], field, value, btnIdx)
@@ -219,7 +227,7 @@ watch(rightLang, () => loadPane('right'))
 
         <StageCard
           v-for="(stage, idx) in leftFlow.stages"
-          :key="stage.id"
+          :key="idx"
           :stage="stage"
           :stage-ids="stageIds(leftFlow)"
           :collapsed="isCollapsed(stage.id)"
@@ -259,7 +267,7 @@ watch(rightLang, () => loadPane('right'))
 
         <StageCard
           v-for="(stage, idx) in rightFlow.stages"
-          :key="stage.id"
+          :key="idx"
           :stage="stage"
           :stage-ids="stageIds(rightFlow)"
           :collapsed="isCollapsed(stage.id)"
