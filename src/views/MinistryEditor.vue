@@ -21,6 +21,11 @@ const MESSAGE_LABELS = {
   restore_too_early: 'Restore Too Early (has %s for date)',
   outline_download_short: 'Outline Download Short (Step 1)',
   outline_download_full: 'Outline Download Full Message',
+  push_not_activated: 'Push: Not Activated',
+  push_low_users_1d: 'Push: Low Users (1 day)',
+  push_low_users_3d: 'Push: Low Users (3 days)',
+  push_last_chance: 'Push: Last Chance',
+  push_brigade_deleted: 'Push: Brigade Deleted',
 }
 
 const MESSAGE_KEYS = Object.keys(MESSAGE_LABELS)
@@ -81,6 +86,9 @@ function showToast(type, msg) {
   setTimeout(() => { toast.value = null }, 3000)
 }
 
+function saveLeft() { savePane(leftLang, leftData, leftSaving) }
+function saveRight() { savePane(rightLang, rightData, rightSaving) }
+
 watch(leftLang, () => loadPane(leftLang, leftData, leftLoading), { immediate: true })
 watch(rightLang, () => loadPane(rightLang, rightData, rightLoading), { immediate: true })
 </script>
@@ -97,7 +105,7 @@ watch(rightLang, () => loadPane(rightLang, rightData, rightLoading), { immediate
         <select v-model="leftLang" class="lang-select">
           <option v-for="l in LANGUAGES" :key="l.code" :value="l.code">{{ l.label }}</option>
         </select>
-        <button class="btn btn-primary btn-sm" :disabled="leftSaving" @click="savePane(leftLang, leftData, leftSaving)">
+        <button class="btn btn-primary btn-sm" :disabled="leftSaving" @click="saveLeft">
           {{ leftSaving ? 'Saving...' : 'Save' }}
         </button>
       </div>
@@ -138,7 +146,7 @@ watch(rightLang, () => loadPane(rightLang, rightData, rightLoading), { immediate
         <select v-model="rightLang" class="lang-select">
           <option v-for="l in LANGUAGES" :key="l.code" :value="l.code">{{ l.label }}</option>
         </select>
-        <button class="btn btn-primary btn-sm" :disabled="rightSaving" @click="savePane(rightLang, rightData, rightSaving)">
+        <button class="btn btn-primary btn-sm" :disabled="rightSaving" @click="saveRight">
           {{ rightSaving ? 'Saving...' : 'Save' }}
         </button>
       </div>

@@ -128,7 +128,7 @@ body {
   margin-top: 12px;
 }
 
-.stage-card { min-height: 80px; }
+.stage-card { min-height: 80px; display: flex; flex-direction: column; justify-content: center; }
 .stage-card[draggable="true"] { cursor: grab; }
 .stage-card[draggable="true"]:active { cursor: grabbing; }
 .stage-card.dragging { opacity: 0.4; }

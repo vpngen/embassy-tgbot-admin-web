@@ -57,7 +57,7 @@ function onBtnDragEnd() {
       <div class="card-title-row">
         <span class="collapse-icon">{{ collapsed ? '▸' : '▾' }}</span>
         <span class="drag-handle" @mousedown.stop>⠿</span>
-        <span>Stage: <code>{{ stage.id }}</code></span>
+        <code>{{ stage.id }}</code>
         <span v-if="collapsed && stage.message" class="card-preview">
           — {{ stage.message.substring(0, 60) }}{{ stage.message.length > 60 ? '…' : '' }}
         </span>
