@@ -26,6 +26,10 @@ const MESSAGE_LABELS = {
   push_low_users_3d: 'Push: Low Users (3 days)',
   push_last_chance: 'Push: Last Chance',
   push_brigade_deleted: 'Push: Brigade Deleted',
+  push_vip_buy_key: 'Push VIP: Buy Key',
+  push_vip_renewal_failed: 'Push VIP: Renewal Failed',
+  push_vip_last_chance: 'Push VIP: Last Chance',
+  push_vip_expired: 'Push VIP: Subscription Expired',
 }
 
 const MESSAGE_KEYS = Object.keys(MESSAGE_LABELS)
