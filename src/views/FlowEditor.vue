@@ -64,15 +64,6 @@ async function savePane(side) {
   }
 }
 
-async function publish() {
-  try {
-    const res = await api.publishFlows()
-    showToast('success', res.message || 'Published')
-  } catch (e) {
-    showToast('error', `Publish failed: ${e.message}`)
-  }
-}
-
 // --- Field changes with cross-pane sync ---
 function applyField(stage, field, value, btnIdx) {
   if (field === 'id') stage.id = value
@@ -218,7 +209,6 @@ watch(rightLang, () => loadPane('right'))
 <template>
   <div class="split-header">
     <h1>Flow: {{ props.id }}</h1>
-    <button class="btn btn-success" @click="publish">Publish</button>
   </div>
 
   <div class="split-container">

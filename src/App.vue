@@ -17,6 +17,9 @@ const route = useRoute()
           <router-link to="/flows/main">Flow Editor</router-link>
         </li>
         <li>
+          <router-link to="/flows/vip">VIP Flow</router-link>
+        </li>
+        <li>
           <router-link to="/decisions">Decisions</router-link>
         </li>
         <li>
