@@ -3,6 +3,20 @@ import { useRoute } from 'vue-router'
 import api from './api.js'
 
 const route = useRoute()
+
+async function downloadZip() {
+  try {
+    const { blob, filename } = await api.exportFlows()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch (e) {
+    alert(`Download failed: ${e.message}`)
+  }
+}
 </script>
 
 <template>
@@ -31,6 +45,7 @@ const route = useRoute()
       </button>
     </nav>
     <main class="content">
+      <button class="btn btn-primary download-zip-btn" @click="downloadZip">Download ZIP</button>
       <router-view />
     </main>
   </div>

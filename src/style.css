@@ -196,6 +196,13 @@ label {
 
 .page-header h1 { font-size: 22px; font-weight: 700; }
 
+.download-zip-btn {
+  position: fixed;
+  top: 24px;
+  right: 32px;
+  z-index: 100;
+}
+
 .toast {
   position: fixed;
   bottom: 24px;

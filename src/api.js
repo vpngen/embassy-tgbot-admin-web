@@ -102,4 +102,26 @@ export default {
   updateMinistryMessages(payload, lang) {
     return request('PUT', `/ministry${langQuery(lang)}`, payload)
   },
+
+  // Export
+  async exportFlows() {
+    const token = getToken()
+    const res = await fetch(`${BASE}/flows/export`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+
+    if (res.status === 401) {
+      clearToken()
+      window.location.href = '/login'
+      throw new Error('unauthorized')
+    }
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+
+    const disposition = res.headers.get('Content-Disposition') || ''
+    const match = disposition.match(/filename="?([^"]+)"?/)
+    const filename = match ? match[1] : 'flows.zip'
+
+    return { blob: await res.blob(), filename }
+  },
 }
