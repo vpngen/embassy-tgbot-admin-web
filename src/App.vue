@@ -34,6 +34,9 @@ async function downloadZip() {
           <router-link to="/flows/vip">VIP Flow</router-link>
         </li>
         <li>
+          <router-link to="/flows/pro">PRO Flow</router-link>
+        </li>
+        <li>
           <router-link to="/decisions">Decisions</router-link>
         </li>
         <li>
