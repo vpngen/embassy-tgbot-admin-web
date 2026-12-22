@@ -132,6 +132,15 @@ function onBtnDragEnd() {
         />
       </div>
 
+      <div class="form-group">
+        <label>Document (Telegram file_id or https URL, sent with the text as its caption)</label>
+        <input
+          :value="stage.document?.file || ''"
+          @input="$emit('field-change', { field: 'document', value: $event.target.value })"
+          placeholder="e.g. BQACAgIAAxkDAAI... or https://.../guide.pdf"
+        />
+      </div>
+
       <div class="buttons-list">
         <label>Buttons</label>
         <div

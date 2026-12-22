@@ -25,7 +25,7 @@ const expandedStages = ref(new Set())
 const dragIdx = ref(null)
 
 // Content fields — only affect current pane
-const CONTENT_FIELDS = new Set(['message', 'btn.label'])
+const CONTENT_FIELDS = new Set(['message', 'btn.label', 'document'])
 
 function stageIds(flow) {
   if (!flow) return []
@@ -72,6 +72,12 @@ function applyField(stage, field, value, btnIdx) {
   else if (field === 'on_success') stage.on_success = value
   else if (field === 'on_failure') stage.on_failure = value
   else if (field === 'action') stage.action = value
+  else if (field === 'document') {
+    // per language: the RU and EN files differ; an emptied field drops the document
+    const file = value.trim()
+    if (file) stage.document = { file }
+    else delete stage.document
+  }
   else if (field.startsWith('btn.') && stage.buttons?.[btnIdx] != null) {
     const prop = field.slice(4)
     stage.buttons[btnIdx][prop] = value
